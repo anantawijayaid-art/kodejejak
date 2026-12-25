@@ -1,4 +1,4 @@
-*{box-sizing:border-box;margin:0;padding:0}:root{--b:#1450DC;--t:#0B2E9E;--n:#0B1F5B;--r:#EE1C25;--h:#138A4B;--s:#EDF3FF;--g:#5B6785}
+*{box-sizing:border-box;margin:0;padding:0}:root{--b:#1450DC;--t:#0B2E9E;--n:#0B1F5B;--r:#D3141C;--h:#0F7A41;--s:#EDF3FF;--g:#5B6785}
 html{background:#DCE7FF}body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#17213D;display:flex;justify-content:center;height:100dvh}
 #app{width:100%;max-width:430px;background:#F6F9FF;height:100dvh;overflow:auto;padding-bottom:98px;position:relative}
 button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-decoration:none;text-align:left}button:focus-visible,a:focus-visible,.unggah:focus-within{outline:3px solid #FFB53A;outline-offset:2px}
@@ -25,3 +25,5 @@ button.logo{font-weight:800;font-size:17px;padding:0}.logo svg{border-radius:9px
 .aksi{grid-template-columns:repeat(5,1fr);gap:6px}.aksi button{gap:4px;font-size:12px}.aksi span{width:54px;height:54px;border-radius:18px;font-size:25px;font-weight:800}.aksi b{font-size:13px;margin-top:3px}.aksi small{font-size:10.5px;margin:0;line-height:1.15}.aksi .erat{background:var(--n)}.aksi .jaga{background:#D97706}.aksi .abadi{background:var(--t)}.aksi .kawal{background:var(--r)}
 nav button{width:68px;padding:5px 0;border-radius:16px}nav .on{background:var(--s)}nav .kawal svg{background:var(--r);color:#fff;border-radius:9px;padding:3px;width:27px;height:27px;margin:-2px 0}nav .kawal.on{color:var(--r);background:#FFE9EA}
 .resi2>div{display:grid;grid-template-columns:1fr 92px 92px;align-items:center;padding:9px 0;border-top:1px solid var(--s)}.resi2 .rh{border:0;font-size:12px;color:var(--g);font-weight:700;padding-top:0}.resi2 code{margin:0;justify-self:start;padding:4px 7px}.resi2 .x code:nth-of-type(1){background:#FFE3E4;color:#B3121A}
+
+.unggah.kecil{padding:16px;margin-top:4px}nav .kawal.on{color:#B3121A}

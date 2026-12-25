@@ -51,16 +51,22 @@ export function catat({ paket, tahap, versi = 1, pdf, komit, prev, waktu, kunci 
   const isi = { paket, tahap, versi, panjang: pdf.length, hash: hash(pdf), komit: komit, prev, waktu, pen: kunci.p };
   const m = JSON.stringify(isi); return { isi, sig: ttd(m, kunci.s), id: hash(m) };
 }
-// tanam sebagai pembaruan inkremental PDF, byte asli tidak berubah
+// tanam sebagai pembaruan inkremental PDF, byte asli tidak berubah. Mendukung tabel xref biasa dan xref stream
 export function tanam(pdf, rec) {
-  const t = new TextDecoder('latin1').decode(pdf), sx = +t.match(/startxref\s+(\d+)\s+%%EOF\s*$/)[1];
-  const tr = t.slice(t.lastIndexOf('trailer')), size = +tr.match(/\/Size (\d+)/)[1], root = tr.match(/\/Root (\d+ \d+ R)/)[1];
+  const t = new TextDecoder('latin1').decode(pdf), m = t.match(/startxref\s+(\d+)\s+%%EOF\s*$/); if (!m) throw Error('akhir berkas tidak baku');
+  const sx = +m[1], klasik = /^\s*xref/.test(t.slice(sx, sx + 20)), d = klasik ? t.slice(t.indexOf('trailer', sx)) : t.slice(sx, t.indexOf('stream', sx));
+  if (/\/Encrypt/.test(d)) throw Error('PDF terenkripsi');
+  const size = +d.match(/\/Size\s+(\d+)/)[1], root = d.match(/\/Root\s+(\d+\s+\d+\s+R)/)[1], ID = (d.match(/\/ID\s*\[[^\]]*\]/) || [''])[0].replace(/[^\x20-\x7e]/g, '');
   const js = JSON.stringify(rec), off = pdf.length + 1;
   const o = `\n${size} 0 obj\n<< /Type /KodeJejak /Length ${js.length} >>\nstream\n${js}\nendstream\nendobj\n`;
   const x = pdf.length + o.length;
-  const e = `xref\n${size} 1\n${String(off).padStart(10, '0')} 00000 n \ntrailer\n<< /Size ${size + 1} /Root ${root} /Prev ${sx} /KodeJejak ${size} 0 R >>\nstartxref\n${x}\n%%EOF\n`;
-  return concatBytes(pdf, utf8ToBytes(o + e));
+  if (klasik) return concatBytes(pdf, utf8ToBytes(o + `xref\n${size} 1\n${String(off).padStart(10, '0')} 00000 n \ntrailer\n<< /Size ${size + 1} /Root ${root} /Prev ${sx} /KodeJejak ${size} 0 R >>\nstartxref\n${x}\n%%EOF\n`));
+  const b = new Uint8Array(14); [off, x].forEach((v, k) => { b[k * 7] = 1; new DataView(b.buffer).setUint32(k * 7 + 1, v) });
+  const h = hex(b);
+  return concatBytes(pdf, utf8ToBytes(o + `${size + 1} 0 obj\n<< /Type /XRef /Size ${size + 2} /Index [${size} 2] /W [1 4 2] /Filter /ASCIIHexDecode /Length ${h.length + 1} /Root ${root} /Prev ${sx} /KodeJejak ${size} 0 R >>\nstream\n${h}>\nendstream\nendobj\nstartxref\n${x}\n%%EOF\n`));
 }
+// berkas harus persis sama dengan bita asli ditambah jejaknya, tidak boleh ada tambahan lain
+export function utuh(file, rec, asli) { let g; try { g = tanam(asli, rec) } catch { return false } return g.length === file.length && g.every((v, k) => v === file[k]); }
 export function baca(file) {
   const t = new TextDecoder('latin1').decode(file), i = t.lastIndexOf('/Type /KodeJejak'); if (i < 0) return null;
   const a = t.indexOf('stream\n', i) + 7, b = t.indexOf('\nendstream', a); const rec = JSON.parse(t.slice(a, b));
